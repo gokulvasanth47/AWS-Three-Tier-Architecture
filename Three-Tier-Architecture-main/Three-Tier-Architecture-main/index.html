@@ -1,0 +1,82 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 60px auto;
+      padding: 20px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      box-sizing: border-box;
+    }
+    button {
+      background: #2563EB;
+      color: #fff;
+      padding: 12px 28px;
+      border: none;
+      cursor: pointer;
+    }
+    #msg {
+      margin-top: 12px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h2>Feedback Form</h2>
+
+  <form id="feedbackForm">
+    <input id="name" placeholder="Your Name" required>
+    <input id="email" placeholder="Your Email" type="email" required>
+    <textarea id="feedback" rows="4"
+      placeholder="Your Feedback" required></textarea>
+    <button type="submit">Submit</button>
+  </form>
+
+  <p id="msg"></p>
+
+  <script>
+    document.getElementById('feedbackForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const feedback = document.getElementById('feedback').value;
+      const msg = document.getElementById('msg');
+
+      try {
+        const response = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, feedback })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Submission failed');
+        }
+
+        msg.innerText = data.message || 'Feedback submitted successfully!';
+        document.getElementById('feedbackForm').reset();
+
+      } catch (error) {
+        msg.innerText = error.message || 'Error submitting feedback.';
+      }
+    });
+  </script>
+</body>
+</html>
+```
+
